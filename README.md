@@ -35,6 +35,14 @@ Products, prices, customers, subscriptions and subscription items — read and w
 
 Everything else answers with an empty list. Invoices, taxes, payment processing and Connect are out of scope. A bench that pretends to have invoices puts a stranger's data on your page; an empty list tells the truth.
 
+## The shape is checked, not claimed
+
+`bun test/validate.ts` fetches Stripe's own [OpenAPI specification](https://github.com/stripe/openapi) and validates what the bench answers against it: every field the specification marks required must be present, and every field present must carry the stated type and enum value. Extra fields pass, and missing optional fields pass — stripe-bench serves five object types deliberately, and a bench obliged to fill all 48 properties of a subscription would be stripe-mock again.
+
+CI runs it on every push and once a week, because Stripe publishes a new API version most months and a field can become required without anybody noticing.
+
+The objects are hand-written rather than generated. Generating from the specification produces completeness and no behaviour, which is what stripe-mock already is; writing them by hand and checking them against the specification produces behaviour with a proof of shape.
+
 ## Webhooks
 
 Signed as Stripe signs them: HMAC-SHA256 over `<timestamp>.<payload>`, sent as `Stripe-Signature: t=…,v1=…`. Any Stripe library verifies it, so the code under test needs no change.

@@ -1,3 +1,4 @@
 node_modules/
 *.log
 .DS_Store
+test/.spec3.json

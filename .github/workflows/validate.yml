@@ -1,0 +1,25 @@
+name: validate against the Stripe specification
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Stripe publishes a new API version most months. A weekly run catches the
+    # day a field becomes required, rather than the day somebody notices.
+    - cron: "17 6 * * 1"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: start the bench
+        run: |
+          bun src/server.ts --catalogue examples/catalogue.json &
+          for _ in $(seq 1 20); do
+            curl -sf http://127.0.0.1:8420/_bench/health >/dev/null && break
+            sleep 1
+          done
+      - name: validate
+        run: bun test/validate.ts
